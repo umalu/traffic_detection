@@ -22,11 +22,11 @@ OUTPUT_DIR      = "./output/tracks"
 VIDEO_DIR       = "."
 
 # ByteTrack hyperparameters
-TRACK_THRESH    = 0.25   # Detection confidence to start track
+TRACK_THRESH    = 0.15   # Detection confidence to start track
 HIGH_THRESH     = 0.60   # High confidence detections (first association)
 MATCH_THRESH    = 0.80   # IoU threshold for matching (higher = stricter)
-MAX_AGE         = 30     # Frames to keep lost track alive
-MIN_HITS        = 3      # Minimum hits before track is confirmed
+MAX_AGE         = 50     # Frames to keep lost track alive
+MIN_HITS        = 2      # Minimum hits before track is confirmed
 
 VIDEOS = ["hangkhay", "loduc", "nguyendu", "thaiha"]
 # ──────────────────────────────────────────────────────────────────────────────

@@ -1,0 +1,5 @@
+video_name,bin_start_s,bin_end_s,timestamp,n_crossings,n_motorbikes,n_cars,n_buses,n_trucks,volume_veh_h,speed_kmh,speed_samples,density_veh_km,occupancy_pct,segment_len_km
+hangkhay,0.0,30.0,t=0s-30s,16,9,6,0,1,1344.0,12.49,133,107.61,53.33,0.035
+loduc,0.0,30.0,t=0s-30s,10,10,0,0,0,360.0,8.61,145,41.81,46.4,0.04
+nguyendu,0.0,30.0,t=0s-30s,19,16,1,0,2,1296.0,9.35,182,138.61,54.27,0.038
+thaiha,0.0,30.0,t=0s-30s,31,28,3,0,0,1368.0,15.84,176,86.36,40.27,0.045

@@ -1,0 +1,2 @@
+video_name,bin_start_s,bin_end_s,timestamp,n_crossings,n_motorbikes,n_cars,n_buses,n_trucks,volume_veh_h,speed_kmh,speed_samples,density_veh_km,occupancy_pct,segment_len_km
+hangkhay,0.0,30.0,t=0s-30s,16,9,6,0,1,1344.0,12.49,133,107.61,53.33,0.035

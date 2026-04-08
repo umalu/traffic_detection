@@ -18,7 +18,7 @@ from pathlib import Path
 # ─── CONFIGURATION ────────────────────────────────────────────────────────────
 VIDEO_DIR   = "."
 OUTPUT_DIR  = "./output/detections"
-MODEL_NAME  = "yolov8s.pt"          # nano = fastest; swap to yolov8s for better accuracy
+MODEL_NAME  = "yolov8m.pt"          # nano = fastest; swap to yolov8s for better accuracy
 
 # COCO class IDs that map to our vehicle types
 VEHICLE_CLASSES = {
@@ -30,9 +30,9 @@ VEHICLE_CLASSES = {
 }
 
 # Confidence threshold — lower catches more motorbikes in occlusion
-CONF_THRESHOLD  = 0.25
+CONF_THRESHOLD  = 0.15
 IOU_THRESHOLD   = 0.45
-IMGSZ           = 640
+IMGSZ           = 1280
 
 VIDEOS = {
     "hangkhay":  "hangkhay.mp4",

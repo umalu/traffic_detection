@@ -1,0 +1,2 @@
+video_name,bin_start_s,bin_end_s,timestamp,n_crossings,n_motorbikes,n_cars,n_buses,n_trucks,volume_veh_h,speed_kmh,speed_samples,density_veh_km,occupancy_pct,segment_len_km
+nguyendu,0.0,30.0,t=0s-30s,19,16,1,0,2,1296.0,9.35,182,138.61,54.27,0.038

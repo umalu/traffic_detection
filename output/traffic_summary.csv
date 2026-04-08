@@ -1,0 +1,5 @@
+video_name,bins,volume_mean,volume_max,speed_mean,speed_median,density_mean,density_max,occupancy_mean,total_crossings,total_motos,total_cars,total_buses,total_trucks,dominant_los
+hangkhay,1,1344.00,1344.00,12.49,12.49,107.61,107.61,53.33,16,9,6,0,1,F
+loduc,1,360.00,360.00,8.61,8.61,41.81,41.81,46.40,10,10,0,0,0,D
+nguyendu,1,1296.00,1296.00,9.35,9.35,138.61,138.61,54.27,19,16,1,0,2,F
+thaiha,1,1368.00,1368.00,15.84,15.84,86.36,86.36,40.27,31,28,3,0,0,F
