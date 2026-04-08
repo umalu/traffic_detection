@@ -224,25 +224,34 @@ def aggregate_parameters(video_name: str,
     seg_len_km  = SEGMENT_LENGTH_M.get(video_name, 38.0) / 1000.0
     bins        = np.arange(0, total_dur_s + bin_s, bin_s)
     
-    # 🛠️ Vietnam PCU Standards
     PCU_WEIGHTS = {"motorbike": 0.3, "car": 1.0, "bus": 2.0, "truck": 2.5}
 
     records = []
     for b_start, b_end in zip(bins[:-1], bins[1:]):
         bin_dur_h = (b_end - b_start) / 3600.0
 
-        # ── Volume: PCU Weighted
+        n_motorbikes = n_cars = n_buses = n_trucks = 0
+        n_crossings = 0
+
+        # Volume: PCU Weighted and Actual Counts
         if not crossings.empty:
             mask_x = (crossings["cross_ts"] >= b_start) & (crossings["cross_ts"] < b_end)
             bin_cross = crossings[mask_x].copy()
-            # Map weights and sum them
+            n_crossings = len(bin_cross)
+            
             n_pcu = bin_cross['class_name'].map(PCU_WEIGHTS).fillna(1.0).sum()
+            
+            counts = bin_cross['class_name'].value_counts().to_dict()
+            n_motorbikes = counts.get('motorbike', 0)
+            n_cars       = counts.get('car', 0)
+            n_buses      = counts.get('bus', 0)
+            n_trucks     = counts.get('truck', 0)
         else:
             n_pcu = 0
             
         volume_veh_h = round(n_pcu / bin_dur_h, 1) if bin_dur_h > 0 else 0.0
 
-        # ── Speed: (Keep as is)
+        # Speed
         if not speed_df.empty:
             mask_s = ((speed_df["entry_ts"] < b_end) & (speed_df["exit_ts"]  > b_start))
             v_vals = speed_df.loc[mask_s, "speed_kmh"]
@@ -251,10 +260,10 @@ def aggregate_parameters(video_name: str,
         else:
             avg_speed, n_samples = np.nan, 0
 
-        # ── Density: k = q / v
+        # Density: k = q / v
         density_veh_km = round(volume_veh_h / avg_speed, 2) if avg_speed and avg_speed > 0 else np.nan
 
-        # ── Occupancy: (Keep as is)
+        # Occupancy
         occupancy_pct = np.nan
         if not occ_df.empty:
             mask_o = ((occ_df["bin_start"] >= b_start) & (occ_df["bin_end"] <= b_end))
@@ -264,9 +273,13 @@ def aggregate_parameters(video_name: str,
             "video_name":      video_name,
             "bin_start_s":     round(b_start, 1),
             "bin_end_s":       round(b_end, 1),
-            "timestamp":       f"t={b_start:.0f}s–{b_end:.0f}s",
-            "n_crossings":     int(len(bin_cross)) if not crossings.empty else 0,
-            "volume_veh_h":    volume_veh_h, # This is now PCU/h
+            "timestamp":       f"t={b_start:.0f}s-{b_end:.0f}s",
+            "n_crossings":     n_crossings,
+            "n_motorbikes":    n_motorbikes,
+            "n_cars":          n_cars,
+            "n_buses":         n_buses,
+            "n_trucks":        n_trucks,
+            "volume_veh_h":    volume_veh_h, 
             "speed_kmh":       avg_speed,
             "speed_samples":   n_samples,
             "density_veh_km":  density_veh_km,
@@ -278,7 +291,7 @@ def aggregate_parameters(video_name: str,
 
 def process_video(video_name: str) -> Optional[pd.DataFrame]:
     """Full parameter pipeline for one video."""
-    print(f"\n{'─'*55}")
+    print(f"\n{'='*55}")
     print(f"  Computing parameters: {video_name}")
 
     tracks_path = os.path.join(TRACKS_DIR, f"tracks_{video_name}.csv")
@@ -287,67 +300,72 @@ def process_video(video_name: str) -> Optional[pd.DataFrame]:
         return None
 
     df_tracks = pd.read_csv(tracks_path)
-    print(df_tracks[['cx', 'cy']].head(3))
     print(f"  Track rows loaded: {len(df_tracks)}")
-# 🛠️ THE FIX: Remove brackets and convert to numbers
+
+    # Coordinate fix
     cols_to_fix = ['cx', 'cy', 'frame_id', 'timestamp_s']
     for col in cols_to_fix:
         if col in df_tracks.columns:
-            # 1. Convert to string
-            # 2. Remove [ and ] 
-            # 3. Convert to float
             df_tracks[col] = (df_tracks[col].astype(str)
                               .str.replace('[', '', regex=False)
                               .str.replace(']', '', regex=False))
             df_tracks[col] = pd.to_numeric(df_tracks[col], errors='coerce')
             
-    # Drop any rows where the coordinates became NaN
     df_tracks = df_tracks.dropna(subset=['cx', 'cy'])
     meta = load_video_meta(video_name)
-    print(f"  Video meta: {meta['width']}×{meta['height']}, "
+    print(f"  Video meta: {meta['width']}x{meta['height']}, "
           f"{meta['fps']:.1f}fps, {meta['duration_s']:.1f}s")
 
-    # ── Speed computation
+    # Speed computation
     speed_df = compute_speed(df_tracks, meta, video_name)
     print(f"\n  Speed estimates: {len(speed_df)} tracks")
     if not speed_df.empty:
         print(f"    Mean speed    : {speed_df['speed_kmh'].mean():.1f} km/h")
         print(f"    Median speed  : {speed_df['speed_kmh'].median():.1f} km/h")
-        print(f"    Speed range   : {speed_df['speed_kmh'].min():.1f} – "
-              f"{speed_df['speed_kmh'].max():.1f} km/h")
-        by_cls = speed_df.groupby("class_name")["speed_kmh"].mean().round(1).to_dict()
-        print(f"    By class      : {by_cls}")
 
-    # ── Volume (line crossings)
+    # Volume and counts
     crossings = detect_line_crossings(df_tracks, meta, video_name)
     total_cross = len(crossings)
     print(f"\n  Line crossings: {total_cross}")
+    
     if total_cross > 0:
-        print(f"    By direction  : {crossings['direction'].value_counts().to_dict()}")
-        print(f"    By class      : {crossings['class_name'].value_counts().to_dict()}")
-        cross_rate = total_cross / (meta["duration_s"] / 3600)
-        print(f"    Hourly rate   : {cross_rate:.0f} veh/h (extrapolated)")
+        counts = crossings['class_name'].value_counts().to_dict()
+        m_count = counts.get('motorbike', 0)
+        c_count = counts.get('car', 0)
+        b_count = counts.get('bus', 0)
+        t_count = counts.get('truck', 0)
 
-    # ── Occupancy
+        print(f"    Total vehicles: {total_cross}")
+        print(f"      * Motorbikes: {m_count} ({(m_count/total_cross)*100:.1f}%)")
+        print(f"      * Cars:       {c_count} ({(c_count/total_cross)*100:.1f}%)")
+        print(f"      * Buses:      {b_count} ({(b_count/total_cross)*100:.1f}%)")
+        print(f"      * Trucks:     {t_count} ({(t_count/total_cross)*100:.1f}%)")
+        
+        # Calculate the overall PCU weighted rate for the console output
+        PCU_WEIGHTS = {"motorbike": 0.3, "car": 1.0, "bus": 2.0, "truck": 2.5}
+        pcu_total = sum(counts.get(k, 0) * v for k, v in PCU_WEIGHTS.items())
+        cross_rate = pcu_total / (meta["duration_s"] / 3600)
+        
+        print(f"\n    Hourly rate:  {cross_rate:.1f} veh/h (PCU-weighted)")
+        print(f"    By direction: {crossings['direction'].value_counts().to_dict()}")
+
+    # Occupancy
     occ_df = compute_occupancy(df_tracks, meta, video_name, BIN_SIZE_S)
     if not occ_df.empty:
-        print(f"\n  Occupancy (mean over bins): {occ_df['occupancy_pct'].mean():.1f}%")
+        print(f"\n  Occupancy (mean): {occ_df['occupancy_pct'].mean():.1f}%")
 
-    # ── Aggregate into final parameter table
+    # Aggregate into final parameter table
     params_df = aggregate_parameters(video_name, crossings, speed_df, occ_df, meta)
 
-    print(f"\n  ✅ Parameter summary — {video_name}")
-    print(params_df[["timestamp","volume_veh_h","speed_kmh","density_veh_km",
-                      "occupancy_pct"]].to_string(index=False))
+    print(f"\n  ✅ Parameter summary")
+    print(params_df[["timestamp", "volume_veh_h", "n_motorbikes", "n_cars", "speed_kmh"]].to_string(index=False))
 
-    # Save intermediate files too
     speed_path = os.path.join(OUTPUT_DIR, f"speed_{video_name}.csv")
     cross_path = os.path.join(OUTPUT_DIR, f"crossings_{video_name}.csv")
     speed_df.to_csv(speed_path, index=False)
     crossings.to_csv(cross_path, index=False)
 
     return params_df
-
 
 def main():
     print("=" * 60)

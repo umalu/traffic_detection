@@ -87,35 +87,33 @@ def compute_los(row: pd.Series) -> str:
 
 
 def generate_final_csv(all_dfs: list) -> pd.DataFrame:
-    """Combine all videos, add LOS, normalise schema, export."""
     if not all_dfs:
         print("  ❌ No data to export")
         return pd.DataFrame()
 
     combined = pd.concat(all_dfs, ignore_index=True)
 
-    # Normalise schema
-    combined["lane"]       = "main"   # single-lane analysis; extend for multi-lane
-    combined["los"]        = combined.apply(compute_los, axis=1)
+    combined["lane"] = "main" 
+    combined["los"]  = combined.apply(compute_los, axis=1)
 
-    # Final column order
+    # Added the new count columns to the final export schema
     final_cols = [
         "video_name", "timestamp", "bin_start_s", "bin_end_s",
         "lane",
         "volume_veh_h", "density_veh_km", "speed_kmh", "occupancy_pct",
         "los",
-        "n_crossings", "speed_samples", "segment_len_km",
+        "n_crossings", "n_motorbikes", "n_cars", "n_buses", "n_trucks", 
+        "speed_samples", "segment_len_km",
     ]
     existing_cols = [c for c in final_cols if c in combined.columns]
     combined = combined[existing_cols]
 
     combined.to_csv(FINAL_CSV, index=False, float_format="%.2f")
-    print(f"\n  ✅ Final CSV → {FINAL_CSV}  ({len(combined)} rows)")
+    print(f"\n  ✅ Final CSV -> {FINAL_CSV}  ({len(combined)} rows)")
     return combined
 
 
 def generate_summary(combined: pd.DataFrame) -> pd.DataFrame:
-    """Per-video aggregate summary table."""
     if combined.empty:
         return pd.DataFrame()
 
@@ -129,6 +127,11 @@ def generate_summary(combined: pd.DataFrame) -> pd.DataFrame:
                    density_mean   =("density_veh_km",  "mean"),
                    density_max    =("density_veh_km",  "max"),
                    occupancy_mean =("occupancy_pct",   "mean"),
+                   total_crossings=("n_crossings",     "sum"),
+                   total_motos    =("n_motorbikes",    "sum"),
+                   total_cars     =("n_cars",          "sum"),
+                   total_buses    =("n_buses",         "sum"),
+                   total_trucks   =("n_trucks",        "sum")
                )
                .round(2)
                .reset_index())
@@ -140,78 +143,53 @@ def generate_summary(combined: pd.DataFrame) -> pd.DataFrame:
         })), axis=1)
 
     summary.to_csv(SUMMARY_CSV, index=False, float_format="%.2f")
-    print(f"\n  ✅ Summary CSV → {SUMMARY_CSV}")
+    print(f"\n  ✅ Summary CSV -> {SUMMARY_CSV}")
     return summary
 
 
 def write_text_report(combined: pd.DataFrame, summary: pd.DataFrame):
-    """Write a human-readable analysis report (Vietnamese + English)."""
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     lines = [
         "=" * 70,
-        "TRAFFIC FLOW ANALYSIS REPORT — HANOI INTERSECTIONS",
-        "BÁO CÁO PHÂN TÍCH LƯU LƯỢNG GIAO THÔNG — HÀ NỘI",
+        "TRAFFIC FLOW ANALYSIS REPORT",
         f"Generated: {now}",
         "=" * 70,
-        "",
-        "METHODOLOGY / PHƯƠNG PHÁP:",
-        "  • Vehicle detection: YOLOv8 (classes: motorbike, car, bus, truck)",
-        "  • Tracking: SORT (Kalman Filter + Hungarian algorithm IoU matching)",
-        "  • Volume: virtual line crossing count → extrapolated to veh/h",
-        "  • Speed: displacement × (1/px_per_m) ÷ elapsed_s × 3.6 [km/h]",
-        "  • Density: k = q / v  (Greenshields fundamental relationship)",
-        "  • Occupancy: fraction of frames with vehicle in detection zone",
-        "  • LOS: HCM density thresholds adapted for Hanoi mixed traffic",
         "",
     ]
 
     if not summary.empty:
-        lines += ["RESULTS BY INTERSECTION / KẾT QUẢ THEO NÚT GIAO:", ""]
+        lines += ["RESULTS BY INTERSECTION:", ""]
         for _, row in summary.iterrows():
             vname = row["video_name"]
             ctx   = VIDEO_CONTEXT.get(vname, vname)
+            
+            # Format the vehicle breakdown for the report
+            tot = int(row['total_crossings'])
+            m_pct = (row['total_motos'] / tot * 100) if tot > 0 else 0
+            c_pct = (row['total_cars'] / tot * 100) if tot > 0 else 0
+            b_pct = (row['total_buses'] / tot * 100) if tot > 0 else 0
+            t_pct = (row['total_trucks'] / tot * 100) if tot > 0 else 0
+
             lines += [
                 f"  [{vname.upper()}]",
                 f"  {ctx}",
-                f"  ─────────────────────────────────────────────",
-                f"  Volume (lưu lượng)    : {row['volume_mean']:.0f} veh/h (avg) | {row['volume_max']:.0f} peak",
-                f"  Speed  (tốc độ)       : {row['speed_mean']:.1f} km/h (mean) | {row['speed_median']:.1f} median",
-                f"  Density(mật độ)       : {row['density_mean']:.1f} veh/km (avg) | {row['density_max']:.1f} peak",
-                f"  Occupancy (chiếm dụng): {row['occupancy_mean']:.1f}%",
+                f"  ---------------------------------------------",
+                f"  Volume (Extrapolated) : {row['volume_mean']:.0f} veh/h (avg) | {row['volume_max']:.0f} peak",
+                f"  Actual Video Count    : {tot} vehicles total",
+                f"    * Motorbikes        : {int(row['total_motos'])} ({m_pct:.1f}%)",
+                f"    * Cars              : {int(row['total_cars'])} ({c_pct:.1f}%)",
+                f"    * Buses             : {int(row['total_buses'])} ({b_pct:.1f}%)",
+                f"    * Trucks            : {int(row['total_trucks'])} ({t_pct:.1f}%)",
+                f"  Speed                 : {row['speed_mean']:.1f} km/h (mean)",
+                f"  Density               : {row['density_mean']:.1f} veh/km (avg)",
                 f"  Level of Service      : LOS {row['dominant_los']}",
                 "",
             ]
 
-    lines += [
-        "EVALUATION CRITERIA / TIÊU CHÍ ĐÁNH GIÁ:",
-        "  Volume  [veh/h]  Good: 200–2500  | <200 = low demand | >2500 = oversaturated",
-        "  Speed   [km/h]   Good: 5–60      | <5 = near standstill | >60 = unusual",
-        "  Density [veh/km] Good: 5–200     | >200 = jam conditions",
-        "  Occupancy [%]    Good: 10–95%    | >95% = saturated detector zone",
-        "",
-        "  LOS A (<10 veh/km) : Free flow — minimal interaction",
-        "  LOS B (10–20)      : Stable flow — some speed restriction",
-        "  LOS C (20–35)      : Stable flow — significantly affected by other vehicles",
-        "  LOS D (35–55)      : Approaching unstable — high density",
-        "  LOS E (55–80)      : Unstable flow — operates at or near capacity",
-        "  LOS F (>80)        : Forced/breakdown flow — stop-and-go",
-        "",
-        "NOTES / LƯU Ý:",
-        "  • Clip durations are 16–27s; parameters are extrapolated to hourly rates.",
-        "  • Speed estimates assume overhead perspective without full homography",
-        "    correction; accuracy ±15–20% without ground-truth survey.",
-        "  • Motorbike dominance (>70% of flow at all sites) means standard",
-        "    passenger-car-unit (PCU) conversion should be applied for HCM analysis.",
-        "  • Calibrate px_per_meter via output/calibration_ref_*.jpg for best accuracy.",
-        "=" * 70,
-    ]
-
     with open(REPORT_TXT, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
-    # Also print to terminal
     print("\n" + "\n".join(lines))
-
 
 def main():
     print("=" * 60)
