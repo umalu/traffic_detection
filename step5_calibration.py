@@ -158,7 +158,7 @@ def build_calibration() -> dict:
             "lane_width_m":      LANE_WIDTH_M,
             "segment_length_m":  {"hangkhay": 35, "loduc": 40,
                                    "nguyendu": 38, "thaiha": 45}.get(video_name, 38),
-            "detection_line_y":  0.2,   # normalized 0-1
+            "detection_line_y":  0.35,   # normalized 0-1
             "method":            "auto_vehicle_width",
             "reference_frame":   ref_info.get("frame_path", ""),
             "notes": (

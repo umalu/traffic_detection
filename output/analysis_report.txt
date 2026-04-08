@@ -1,6 +1,6 @@
 ======================================================================
 TRAFFIC FLOW ANALYSIS REPORT
-Generated: 2026-04-08 14:29
+Generated: 2026-04-08 16:28
 ======================================================================
 
 RESULTS BY INTERSECTION:
@@ -8,51 +8,51 @@ RESULTS BY INTERSECTION:
   [HANGKHAY]
   Hàng Khay — Pedestrian/tourist street, mixed traffic, daytime peak
   ---------------------------------------------
-  Volume (Extrapolated) : 1344 veh/h (avg) | 1344 peak
-  Actual Video Count    : 16 vehicles total
-    * Motorbikes        : 9 (56.2%)
-    * Cars              : 6 (37.5%)
+  Volume (Extrapolated) : 1452 veh/h (avg) | 1452 peak
+  Actual Video Count    : 24 vehicles total
+    * Motorbikes        : 17 (70.8%)
+    * Cars              : 6 (25.0%)
     * Buses             : 0 (0.0%)
-    * Trucks            : 1 (6.2%)
-  Speed                 : 12.5 km/h (mean)
-  Density               : 107.6 veh/km (avg)
+    * Trucks            : 0 (0.0%)
+  Speed                 : 8.3 km/h (mean)
+  Density               : 175.8 veh/km (avg)
   Level of Service      : LOS F
 
   [LODUC]
   Lò Đúc    — Mid-width urban arterial, mixed motorbike/car
   ---------------------------------------------
-  Volume (Extrapolated) : 360 veh/h (avg) | 360 peak
-  Actual Video Count    : 10 vehicles total
-    * Motorbikes        : 10 (100.0%)
+  Volume (Extrapolated) : 396 veh/h (avg) | 396 peak
+  Actual Video Count    : 11 vehicles total
+    * Motorbikes        : 11 (100.0%)
     * Cars              : 0 (0.0%)
     * Buses             : 0 (0.0%)
     * Trucks            : 0 (0.0%)
-  Speed                 : 8.6 km/h (mean)
-  Density               : 41.8 veh/km (avg)
-  Level of Service      : LOS D
+  Speed                 : 6.2 km/h (mean)
+  Density               : 64.3 veh/km (avg)
+  Level of Service      : LOS E
 
   [NGUYENDU]
   Nguyễn Du  — Boulevard near schools, moderate density
   ---------------------------------------------
-  Volume (Extrapolated) : 1296 veh/h (avg) | 1296 peak
-  Actual Video Count    : 19 vehicles total
-    * Motorbikes        : 16 (84.2%)
-    * Cars              : 1 (5.3%)
+  Volume (Extrapolated) : 744 veh/h (avg) | 744 peak
+  Actual Video Count    : 16 vehicles total
+    * Motorbikes        : 14 (87.5%)
+    * Cars              : 2 (12.5%)
     * Buses             : 0 (0.0%)
-    * Trucks            : 2 (10.5%)
-  Speed                 : 9.3 km/h (mean)
-  Density               : 138.6 veh/km (avg)
+    * Trucks            : 0 (0.0%)
+  Speed                 : 7.0 km/h (mean)
+  Density               : 106.0 veh/km (avg)
   Level of Service      : LOS F
 
   [THAIHA]
   Thái Hà   — Busy urban artery, heavy motorbike flow
   ---------------------------------------------
-  Volume (Extrapolated) : 1368 veh/h (avg) | 1368 peak
-  Actual Video Count    : 31 vehicles total
-    * Motorbikes        : 28 (90.3%)
-    * Cars              : 3 (9.7%)
+  Volume (Extrapolated) : 1716 veh/h (avg) | 1716 peak
+  Actual Video Count    : 36 vehicles total
+    * Motorbikes        : 31 (86.1%)
+    * Cars              : 3 (8.3%)
     * Buses             : 0 (0.0%)
     * Trucks            : 0 (0.0%)
-  Speed                 : 15.8 km/h (mean)
-  Density               : 86.4 veh/km (avg)
+  Speed                 : 8.4 km/h (mean)
+  Density               : 203.3 veh/km (avg)
   Level of Service      : LOS F

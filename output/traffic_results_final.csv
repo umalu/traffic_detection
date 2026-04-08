@@ -1,5 +1,5 @@
 video_name,timestamp,bin_start_s,bin_end_s,lane,volume_veh_h,density_veh_km,speed_kmh,occupancy_pct,los,n_crossings,n_motorbikes,n_cars,n_buses,n_trucks,speed_samples,segment_len_km
-hangkhay,t=0s-30s,0.00,30.00,main,1344.00,107.61,12.49,53.33,F,16,9,6,0,1,133,0.04
-loduc,t=0s-30s,0.00,30.00,main,360.00,41.81,8.61,46.40,D,10,10,0,0,0,145,0.04
-nguyendu,t=0s-30s,0.00,30.00,main,1296.00,138.61,9.35,54.27,F,19,16,1,0,2,182,0.04
-thaiha,t=0s-30s,0.00,30.00,main,1368.00,86.36,15.84,40.27,F,31,28,3,0,0,176,0.04
+hangkhay,t=0s-30s,0.00,30.00,main,1452.00,175.79,8.26,90.67,F,24,17,6,0,0,402,0.04
+loduc,t=0s-30s,0.00,30.00,main,396.00,64.29,6.16,54.53,E,11,11,0,0,0,183,0.04
+nguyendu,t=0s-30s,0.00,30.00,main,744.00,105.98,7.02,54.27,F,16,14,2,0,0,273,0.04
+thaiha,t=0s-30s,0.00,30.00,main,1716.00,203.32,8.44,70.93,F,36,31,3,0,0,389,0.04

@@ -40,10 +40,10 @@ PX_PER_METER = {
 # Virtual detection line (y coordinate in pixels, normalized 0-1)
 # Vehicles crossing this line are counted for volume
 DETECTION_LINE = {
-    "hangkhay": 0.55,
-    "loduc":    0.55,
-    "nguyendu": 0.55,
-    "thaiha":   0.55,
+    "hangkhay": 0.45,
+    "loduc":    0.45,
+    "nguyendu": 0.45,
+    "thaiha":   0.45,
 }
 
 # Road segment length visible in frame (meters, estimated from visible lane markings)

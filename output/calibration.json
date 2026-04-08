@@ -1,36 +1,36 @@
 {
   "hangkhay": {
-    "px_per_meter": 116.8,
+    "px_per_meter": 97.4,
     "lane_width_m": 3.5,
     "segment_length_m": 35,
-    "detection_line_y": 0.25,
+    "detection_line_y": 0.35,
     "method": "auto_vehicle_width",
     "reference_frame": "./output\\calibration_ref_hangkhay.jpg",
     "notes": "Verify against lane markings in reference_frame. Standard Vietnam urban lane = 3.5m. Adjust px_per_meter manually if auto-estimate is off."
   },
   "loduc": {
-    "px_per_meter": 81.04,
+    "px_per_meter": 78.87,
     "lane_width_m": 3.5,
     "segment_length_m": 40,
-    "detection_line_y": 0.25,
+    "detection_line_y": 0.35,
     "method": "auto_vehicle_width",
     "reference_frame": "./output\\calibration_ref_loduc.jpg",
     "notes": "Verify against lane markings in reference_frame. Standard Vietnam urban lane = 3.5m. Adjust px_per_meter manually if auto-estimate is off."
   },
   "nguyendu": {
-    "px_per_meter": 91.81,
+    "px_per_meter": 79.51,
     "lane_width_m": 3.5,
     "segment_length_m": 38,
-    "detection_line_y": 0.25,
+    "detection_line_y": 0.35,
     "method": "auto_vehicle_width",
     "reference_frame": "./output\\calibration_ref_nguyendu.jpg",
     "notes": "Verify against lane markings in reference_frame. Standard Vietnam urban lane = 3.5m. Adjust px_per_meter manually if auto-estimate is off."
   },
   "thaiha": {
-    "px_per_meter": 67.14,
+    "px_per_meter": 49.17,
     "lane_width_m": 3.5,
     "segment_length_m": 45,
-    "detection_line_y": 0.25,
+    "detection_line_y": 0.35,
     "method": "auto_vehicle_width",
     "reference_frame": "./output\\calibration_ref_thaiha.jpg",
     "notes": "Verify against lane markings in reference_frame. Standard Vietnam urban lane = 3.5m. Adjust px_per_meter manually if auto-estimate is off."
