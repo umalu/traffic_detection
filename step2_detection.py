@@ -15,6 +15,8 @@ import time
 import json
 from pathlib import Path
 
+VIDEO_PATH = "./videos/hang_khay.mp4"
+
 # ─── CONFIGURATION ────────────────────────────────────────────────────────────
 VIDEO_DIR   = "."
 OUTPUT_DIR  = "./output/detections"
@@ -153,6 +155,15 @@ def detect_video(model, video_name, video_path, device="cpu"):
                 "area_px":   round((x2 - x1) * (y2 - y1), 1),
             })
 
+            cv2.rectangle(frame, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 0), 2)
+            label = f"{VEHICLE_CLASSES.get(cls_id, 'unknown')} {conf:.2f}"
+            cv2.putText(frame, label, (int(x1), int(y1) - 8),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
+
+        cv2.imshow("Traffic Analysis", frame)
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+
         frame_id += 1
 
         # Progress logging every 50 frames
@@ -165,6 +176,7 @@ def detect_video(model, video_name, video_path, device="cpu"):
                   f"({pct:5.1f}%) — {fps_proc:.1f}fps proc — {n_det} detections so far")
 
     cap.release()
+    cv2.destroyAllWindows()
     elapsed = time.time() - t0
 
     df = pd.DataFrame(rows)
@@ -207,28 +219,17 @@ def main():
 
     model = load_model(device)
 
-    all_dfs = []
-    for name, filename in VIDEOS.items():
-        video_path = os.path.join(VIDEO_DIR, filename)
-        if not os.path.exists(video_path):
-            print(f"  ❌ Skipping {name} — file not found: {video_path}")
-            continue
+    video_path = VIDEO_PATH
+    name = Path(video_path).stem
+    if not os.path.exists(video_path):
+        print(f"  ❌ Skipping {name} — file not found: {video_path}")
+        return
 
-        df = detect_video(model, name, video_path, device)
-        if df is not None and not df.empty:
-            out_path = os.path.join(OUTPUT_DIR, f"detections_{name}.csv")
-            df.to_csv(out_path, index=False)
-            print(f"     Saved → {out_path}")
-            all_dfs.append(df)
-
-    if all_dfs:
-        combined = pd.concat(all_dfs, ignore_index=True)
-        combined_path = os.path.join(OUTPUT_DIR, "detections_all.csv")
-        combined.to_csv(combined_path, index=False)
-        print(f"\n  ✅ Combined detections saved → {combined_path}")
-        print(f"     Total rows: {len(combined)}")
-    else:
-        print("\n  ❌ No detection data produced")
+    df = detect_video(model, name, video_path, device)
+    if df is not None and not df.empty:
+        out_path = os.path.join(OUTPUT_DIR, f"detections_{name}.csv")
+        df.to_csv(out_path, index=False)
+        print(f"     Saved → {out_path}")
 
     print("\n" + "=" * 60)
     print("✅ STEP 2 COMPLETE")
