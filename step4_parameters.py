@@ -16,13 +16,14 @@ import pandas as pd
 import os
 import sys
 import json
+import glob
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 
 # ─── CONFIGURATION ────────────────────────────────────────────────────────────
 TRACKS_DIR      = "./output/tracks"
 OUTPUT_DIR      = "./output/parameters"
-VIDEO_DIR       = "."
+VIDEO_DIR       = "./videos"
 
 # Time bin for aggregation (seconds)
 BIN_SIZE_S      = 30   # 30s bins given short clips; extrapolate to veh/h
@@ -57,7 +58,8 @@ SEGMENT_LENGTH_M = {
 # Detection zone half-height around detection line (normalized)
 OCCUPANCY_ZONE_H = 0.05   # ±5% frame height around detection line
 
-VIDEOS = ["hangkhay", "loduc", "nguyendu", "thaiha"]
+track_files = glob.glob(f"{TRACKS_DIR}/tracks_*.csv")
+VIDEOS = [Path(f).stem.replace("tracks_", "") for f in track_files if "all" not in f]
 # ──────────────────────────────────────────────────────────────────────────────
 
 

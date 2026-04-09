@@ -12,6 +12,7 @@ import pandas as pd
 import os
 import sys
 import time
+import glob
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import List, Dict, Tuple, Optional
@@ -19,7 +20,7 @@ from typing import List, Dict, Tuple, Optional
 # ─── CONFIGURATION ────────────────────────────────────────────────────────────
 DETECTION_DIR   = "./output/detections"
 OUTPUT_DIR      = "./output/tracks"
-VIDEO_DIR       = "."
+VIDEO_DIR       = "./videos"
 
 # ByteTrack hyperparameters
 TRACK_THRESH    = 0.15   # Detection confidence to start track
@@ -28,7 +29,8 @@ MATCH_THRESH    = 0.80   # IoU threshold for matching (higher = stricter)
 MAX_AGE         = 50     # Frames to keep lost track alive
 MIN_HITS        = 2      # Minimum hits before track is confirmed
 
-VIDEOS = ["hangkhay", "loduc", "nguyendu", "thaiha"]
+det_files = glob.glob(f"{DETECTION_DIR}/detections_*.csv")
+VIDEOS = [Path(f).stem.replace("detections_", "") for f in det_files]
 # ──────────────────────────────────────────────────────────────────────────────
 
 

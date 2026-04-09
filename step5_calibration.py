@@ -15,11 +15,13 @@ import cv2
 import numpy as np
 import json
 import os
+import glob
 from pathlib import Path
 
-VIDEO_DIR  = "."
+VIDEO_DIR  = "./videos"
 OUTPUT_DIR = "./output"
-VIDEOS     = ["hangkhay", "loduc", "nguyendu", "thaiha"]
+track_files = glob.glob("./output/tracks/tracks_*.csv")
+VIDEOS = [Path(f).stem.replace("tracks_", "") for f in track_files]
 
 # TCVN lane standards
 LANE_WIDTH_M     = 3.5    # standard urban lane

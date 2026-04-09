@@ -12,6 +12,7 @@ import numpy as np
 import os
 import json
 import sys
+import glob
 from datetime import datetime
 from pathlib import Path
 
@@ -21,7 +22,8 @@ FINAL_CSV    = "./output/traffic_results_final.csv"
 SUMMARY_CSV  = "./output/traffic_summary.csv"
 REPORT_TXT   = "./output/analysis_report.txt"
 
-VIDEOS       = ["hangkhay", "loduc", "nguyendu", "thaiha"]
+param_files = glob.glob(f"{PARAMS_DIR}/params_*.csv")
+VIDEOS = [Path(f).stem.replace("params_", "") for f in param_files]
 
 # Evaluation thresholds (Hanoi urban traffic context)
 EVAL_CRITERIA = {

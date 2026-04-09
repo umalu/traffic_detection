@@ -1,6 +1,6 @@
 ======================================================================
 TRAFFIC FLOW ANALYSIS REPORT
-Generated: 2026-04-09 09:09
+Generated: 2026-04-09 13:16
 ======================================================================
 
 RESULTS BY INTERSECTION:
@@ -16,43 +16,4 @@ RESULTS BY INTERSECTION:
     * Trucks            : 0 (0.0%)
   Speed                 : 8.3 km/h (mean)
   Density               : 175.8 veh/km (avg)
-  Level of Service      : LOS F
-
-  [LODUC]
-  Lò Đúc    — Mid-width urban arterial, mixed motorbike/car
-  ---------------------------------------------
-  Volume (Extrapolated) : 396 veh/h (avg) | 396 peak
-  Actual Video Count    : 11 vehicles total
-    * Motorbikes        : 11 (100.0%)
-    * Cars              : 0 (0.0%)
-    * Buses             : 0 (0.0%)
-    * Trucks            : 0 (0.0%)
-  Speed                 : 6.2 km/h (mean)
-  Density               : 64.3 veh/km (avg)
-  Level of Service      : LOS E
-
-  [NGUYENDU]
-  Nguyễn Du  — Boulevard near schools, moderate density
-  ---------------------------------------------
-  Volume (Extrapolated) : 744 veh/h (avg) | 744 peak
-  Actual Video Count    : 16 vehicles total
-    * Motorbikes        : 14 (87.5%)
-    * Cars              : 2 (12.5%)
-    * Buses             : 0 (0.0%)
-    * Trucks            : 0 (0.0%)
-  Speed                 : 7.0 km/h (mean)
-  Density               : 106.0 veh/km (avg)
-  Level of Service      : LOS F
-
-  [THAIHA]
-  Thái Hà   — Busy urban artery, heavy motorbike flow
-  ---------------------------------------------
-  Volume (Extrapolated) : 1716 veh/h (avg) | 1716 peak
-  Actual Video Count    : 36 vehicles total
-    * Motorbikes        : 31 (86.1%)
-    * Cars              : 3 (8.3%)
-    * Buses             : 0 (0.0%)
-    * Trucks            : 0 (0.0%)
-  Speed                 : 8.4 km/h (mean)
-  Density               : 203.3 veh/km (avg)
   Level of Service      : LOS F

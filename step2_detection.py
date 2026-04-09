@@ -15,10 +15,27 @@ import time
 import json
 from pathlib import Path
 
-VIDEO_PATH = "./videos/hang_khay.mp4"
+# ─── CHANGE 2: Single video input ─────────────────────────────────────────────
+# Set this to the path of the video file you want to process.
+INPUT_VIDEO_PATH = "./videos/hangkhay.mp4"
+
+# ─── CHANGE 1: Sidewalk exclusion zone ────────────────────────────────────────
+# Polygon (list of [x, y] pixel coordinates) defining the sidewalk area.
+# Any vehicle whose bounding-box centre falls inside this polygon is ignored
+# and will never be tracked or counted as a violation.
+# To adjust: replace the coordinates below with those matching your camera's
+# sidewalk region. You can read pixel positions from any image editor or from
+# a single extracted frame. Add/remove points as needed for an accurate polygon.
+SIDEWALK_ZONE = np.array([
+    [0,    900],
+    [200,  900],
+    [200, 1080],
+    [0,   1080],
+], dtype=np.int32)
+# ──────────────────────────────────────────────────────────────────────────────
 
 # ─── CONFIGURATION ────────────────────────────────────────────────────────────
-VIDEO_DIR   = "."
+VIDEO_DIR   = "./videos"
 OUTPUT_DIR  = "./output/detections"
 MODEL_NAME  = "yolov8m.pt"          # nano = fastest; swap to yolov8s for better accuracy
 
@@ -45,11 +62,7 @@ VIDEOS = {
 
 # ─── ROI per video (y_min, y_max, x_min, x_max in normalized 0-1 coords)
 # Exclude sidewalks / opposite lanes; calibrated from visual inspection
-ROI_CONFIG = {
-    "hangkhay": {"y": (0.05, 0.95), "x": (0.10, 0.70)},  # angled overhead, exclude right median
-    "loduc":    {"y": (0.05, 0.95), "x": (0.05, 0.95)},
-    "nguyendu": {"y": (0.05, 0.95), "x": (0.05, 0.95)},
-    "thaiha":   {"y": (0.05, 0.95), "x": (0.05, 0.95)},
+ROI_CONFIG = {"y": (0.05, 0.95), "x": (0.10, 0.70)  
 }
 # ──────────────────────────────────────────────────────────────────────────────
 
@@ -75,6 +88,17 @@ def is_in_roi(bbox, frame_w, frame_h, roi):
             roi["y"][0] <= cy <= roi["y"][1])
 
 
+def is_in_sidewalk(bbox) -> bool:
+    """
+    CHANGE 1: Return True if the bounding-box centre falls inside SIDEWALK_ZONE.
+    Uses cv2.pointPolygonTest — returns positive value when point is inside.
+    """
+    cx = (bbox[0] + bbox[2]) / 2
+    cy = (bbox[1] + bbox[3]) / 2
+    result = cv2.pointPolygonTest(SIDEWALK_ZONE, (float(cx), float(cy)), False)
+    return result >= 0
+
+
 def detect_video(model, video_name, video_path, device="cpu"):
     """
     Run YOLOv8 on every frame of a video.
@@ -98,7 +122,7 @@ def detect_video(model, video_name, video_path, device="cpu"):
     print(f"  Video info: {frame_w}×{frame_h}, {fps:.1f}fps, "
           f"{total_frames} frames, {duration_s:.1f}s")
 
-    roi   = ROI_CONFIG.get(video_name, {"y": (0.05, 0.95), "x": (0.05, 0.95)})
+    roi   = ROI_CONFIG
     rows  = []
     frame_id = 0
     t0 = time.time()
@@ -139,6 +163,10 @@ def detect_video(model, video_name, video_path, device="cpu"):
             if not is_in_roi(bbox, frame_w, frame_h, roi):
                 continue
 
+            # CHANGE 1: Skip vehicles whose centre is inside the sidewalk zone.
+            if is_in_sidewalk(bbox):
+                continue
+
             rows.append({
                 "video":      video_name,
                 "frame_id":   frame_id,
@@ -155,11 +183,13 @@ def detect_video(model, video_name, video_path, device="cpu"):
                 "area_px":   round((x2 - x1) * (y2 - y1), 1),
             })
 
+            # CHANGE 3: Draw bounding box and label on the live frame.
             cv2.rectangle(frame, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 0), 2)
             label = f"{VEHICLE_CLASSES.get(cls_id, 'unknown')} {conf:.2f}"
             cv2.putText(frame, label, (int(x1), int(y1) - 8),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 1)
 
+        # CHANGE 3: Display the annotated frame in a live window.
         cv2.imshow("Traffic Analysis", frame)
         if cv2.waitKey(1) & 0xFF == ord('q'):
             break
@@ -176,6 +206,7 @@ def detect_video(model, video_name, video_path, device="cpu"):
                   f"({pct:5.1f}%) — {fps_proc:.1f}fps proc — {n_det} detections so far")
 
     cap.release()
+    # CHANGE 3: Close the display window after processing ends.
     cv2.destroyAllWindows()
     elapsed = time.time() - t0
 
@@ -219,7 +250,8 @@ def main():
 
     model = load_model(device)
 
-    video_path = VIDEO_PATH
+    # CHANGE 2: Process a single video defined by INPUT_VIDEO_PATH.
+    video_path = INPUT_VIDEO_PATH
     name = Path(video_path).stem
     if not os.path.exists(video_path):
         print(f"  ❌ Skipping {name} — file not found: {video_path}")
