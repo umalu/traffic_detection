@@ -1,0 +1,16 @@
+======================================================================
+TRAFFIC FLOW ANALYSIS REPORT: HANGKHAY
+Generated: 2026-04-10 10:10
+======================================================================
+
+  Location Context: Hàng Khay — Pedestrian/tourist street, mixed traffic, daytime peak
+  ---------------------------------------------
+  Volume (Extrapolated) : 1416 veh/h (avg) | 1416 peak
+  Actual Video Count    : 23 vehicles total
+    * Motorbikes        : 16 (69.6%)
+    * Cars              : 6 (26.1%)
+    * Buses             : 0 (0.0%)
+    * Trucks            : 0 (0.0%)
+  Speed                 : 9.9 km/h (mean)
+  Density               : 143.2 veh/km (avg)
+  Level of Service      : LOS F

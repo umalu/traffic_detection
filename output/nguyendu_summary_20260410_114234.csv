@@ -1,0 +1,2 @@
+video_name,bins,volume_mean,volume_max,speed_mean,speed_median,density_mean,density_max,occupancy_mean,total_crossings,total_motos,total_cars,total_buses,total_trucks,dominant_los
+nguyendu,1,1032.0,1032.0,16.79,16.79,61.47,61.47,54.27,24,22,2,0,0,E

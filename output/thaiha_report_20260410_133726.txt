@@ -1,0 +1,16 @@
+======================================================================
+TRAFFIC FLOW ANALYSIS REPORT: THAIHA
+Generated: 2026-04-10 13:37
+======================================================================
+
+  Location Context: Thái Hà   — Busy urban artery, heavy motorbike flow
+  ---------------------------------------------
+  Volume (Extrapolated) : 1872 veh/h (avg) | 1872 peak
+  Actual Video Count    : 38 vehicles total
+    * Motorbikes        : 32 (84.2%)
+    * Cars              : 3 (7.9%)
+    * Buses             : 0 (0.0%)
+    * Trucks            : 0 (0.0%)
+  Speed                 : 14.4 km/h (mean)
+  Density               : 130.3 veh/km (avg)
+  Level of Service      : LOS F

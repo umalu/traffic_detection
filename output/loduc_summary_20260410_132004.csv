@@ -1,0 +1,2 @@
+video_name,bins,volume_mean,volume_max,speed_mean,speed_median,density_mean,density_max,occupancy_mean,total_crossings,total_motos,total_cars,total_buses,total_trucks,dominant_los
+loduc,1,540.0,540.0,15.17,15.17,35.6,35.6,54.53,15,15,0,0,0,D

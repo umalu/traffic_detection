@@ -1,0 +1,16 @@
+======================================================================
+TRAFFIC FLOW ANALYSIS REPORT: LODUC
+Generated: 2026-04-10 13:20
+======================================================================
+
+  Location Context: Lò Đúc    — Mid-width urban arterial, mixed motorbike/car
+  ---------------------------------------------
+  Volume (Extrapolated) : 540 veh/h (avg) | 540 peak
+  Actual Video Count    : 15 vehicles total
+    * Motorbikes        : 15 (100.0%)
+    * Cars              : 0 (0.0%)
+    * Buses             : 0 (0.0%)
+    * Trucks            : 0 (0.0%)
+  Speed                 : 15.2 km/h (mean)
+  Density               : 35.6 veh/km (avg)
+  Level of Service      : LOS D
