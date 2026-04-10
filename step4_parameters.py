@@ -16,7 +16,6 @@ import pandas as pd
 import os
 import sys
 import json
-import glob
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
 
@@ -58,8 +57,12 @@ SEGMENT_LENGTH_M = {
 # Detection zone half-height around detection line (normalized)
 OCCUPANCY_ZONE_H = 0.05   # ±5% frame height around detection line
 
-track_files = glob.glob(f"{TRACKS_DIR}/tracks_*.csv")
-VIDEOS = [Path(f).stem.replace("tracks_", "") for f in track_files if "all" not in f]
+try:
+    with open("./output/active_video.txt", "r") as f:
+        VIDEOS = [f.read().strip()]
+except FileNotFoundError:
+    print("  ⚠️  active_video.txt not found. Please run Step 2 first.")
+    VIDEOS = []
 # ──────────────────────────────────────────────────────────────────────────────
 
 
@@ -359,7 +362,7 @@ def process_video(video_name: str) -> Optional[pd.DataFrame]:
     # Aggregate into final parameter table
     params_df = aggregate_parameters(video_name, crossings, speed_df, occ_df, meta)
 
-    print(f"\n  ✅ Parameter summary")
+    print(f"\n  - Parameter summary")
     print(params_df[["timestamp", "volume_veh_h", "n_motorbikes", "n_cars", "speed_kmh"]].to_string(index=False))
 
     speed_path = os.path.join(OUTPUT_DIR, f"speed_{video_name}.csv")
@@ -389,7 +392,7 @@ def main():
         combined = pd.concat(all_params, ignore_index=True)
         final_path = os.path.join(OUTPUT_DIR, "traffic_parameters_all.csv")
         combined.to_csv(final_path, index=False)
-        print(f"\n  ✅ Master results saved → {final_path}")
+        print(f"\n  - Master results saved → {final_path}")
 
         # Print final summary
         print("\n" + "=" * 60)
@@ -406,7 +409,7 @@ def main():
         print(summary.to_string())
 
     print("\n" + "=" * 60)
-    print("✅ STEP 4 COMPLETE")
+    print("- STEP 4 COMPLETE")
     print("=" * 60)
 
 

@@ -1,0 +1,2 @@
+video_name,timestamp,bin_start_s,bin_end_s,lane,volume_veh_h,density_veh_km,speed_kmh,occupancy_pct,los,n_crossings,n_motorbikes,n_cars,n_buses,n_trucks,speed_samples,segment_len_km
+thaiha,t=0s-30s,0.00,30.00,main,1680.00,151.22,11.11,53.20,F,35,30,3,0,0,261,0.04

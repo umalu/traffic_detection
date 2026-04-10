@@ -64,12 +64,12 @@ def run_step(step_num: int, demo_mode: bool = False) -> bool:
             s2.STRIDE = original_stride
 
         elapsed = time.time() - t0
-        print(f"\n✅ STEP {step_num} DONE ({elapsed:.1f}s)")
+        print(f"\n- STEP {step_num} DONE ({elapsed:.1f}s)")
         return True
 
     except SystemExit:
         elapsed = time.time() - t0
-        print(f"\n✅ STEP {step_num} DONE ({elapsed:.1f}s)")
+        print(f"\n- STEP {step_num} DONE ({elapsed:.1f}s)")
         return True
     except Exception as e:
         elapsed = time.time() - t0
@@ -122,7 +122,7 @@ def main():
     print("PIPELINE SUMMARY")
     print(f"{'═'*60}")
     for step, ok in results.items():
-        icon = "✅" if ok else "❌"
+        icon = "-" if ok else "❌"
         name = STEPS[step][0]
         print(f"  {icon}  Step {step}: {name}")
 

@@ -16,14 +16,21 @@ import glob
 from datetime import datetime
 from pathlib import Path
 
+timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
 PARAMS_DIR   = "./output/parameters"
 OUTPUT_DIR   = "./output"
-FINAL_CSV    = "./output/traffic_results_final.csv"
-SUMMARY_CSV  = "./output/traffic_summary.csv"
-REPORT_TXT   = "./output/analysis_report.txt"
+FINAL_CSV    = f"./output/traffic_results_{timestamp}.csv"
+SUMMARY_CSV  = f"./output/traffic_summary_{timestamp}.csv"
+REPORT_TXT   = f"./output/analysis_report_{timestamp}.txt"
+LOG_TXT      = f"./output/run_log_{timestamp}.txt"
 
-param_files = glob.glob(f"{PARAMS_DIR}/params_*.csv")
-VIDEOS = [Path(f).stem.replace("params_", "") for f in param_files]
+try:
+    with open("./output/active_video.txt", "r") as f:
+        VIDEOS = [f.read().strip()]
+except FileNotFoundError:
+    print("  ⚠️  active_video.txt not found. Please run Step 2 first.")
+    VIDEOS = []
 
 # Evaluation thresholds (Hanoi urban traffic context)
 EVAL_CRITERIA = {
@@ -61,7 +68,7 @@ def load_and_validate(video_name: str) -> pd.DataFrame:
         lo, hi = spec["good"]
         out_pct = ((vals < lo) | (vals > hi)).mean() * 100
         mean_v  = vals.mean()
-        status  = "✅" if out_pct < 20 else "⚠️ "
+        status  = "-" if out_pct < 20 else "⚠️ "
         print(f"    {status} {col:<18}: mean={mean_v:7.1f} {spec['unit']:8s} | "
               f"out-of-range={out_pct:.0f}%")
 
@@ -111,7 +118,7 @@ def generate_final_csv(all_dfs: list) -> pd.DataFrame:
     combined = combined[existing_cols]
 
     combined.to_csv(FINAL_CSV, index=False, float_format="%.2f")
-    print(f"\n  ✅ Final CSV -> {FINAL_CSV}  ({len(combined)} rows)")
+    print(f"\n  - Final CSV -> {FINAL_CSV}  ({len(combined)} rows)")
     return combined
 
 
@@ -145,7 +152,7 @@ def generate_summary(combined: pd.DataFrame) -> pd.DataFrame:
         })), axis=1)
 
     summary.to_csv(SUMMARY_CSV, index=False, float_format="%.2f")
-    print(f"\n  ✅ Summary CSV -> {SUMMARY_CSV}")
+    print(f"\n  - Summary CSV -> {SUMMARY_CSV}")
     return summary
 
 
@@ -193,6 +200,12 @@ def write_text_report(combined: pd.DataFrame, summary: pd.DataFrame):
 
     print("\n" + "\n".join(lines))
 
+def write_log(content):
+    """Appends content to the timestamped log file."""
+    with open(LOG_TXT, "a", encoding="utf-8") as f:
+        f.write(content + "\n")
+    print(content)
+
 def main():
     print("=" * 60)
     print("STEP 6 — Output & Reporting")
@@ -201,27 +214,36 @@ def main():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
     all_dfs = []
+    # Process each video and save individual results with the new naming convention
     for name in VIDEOS:
         df = load_and_validate(name)
         if not df.empty:
+            # Generate the specific filename: [videoname]_results_YYYYMMDD_HHMMSS.csv
+            video_output_name = f"{name}_results_{timestamp}.csv"
+            video_output_path = os.path.join(OUTPUT_DIR, video_output_name)
+            summary_df = generate_summary(df)
+            sum_name = f"{name}_summary_{timestamp}.csv"
+            summary_df.to_csv(os.path.join(OUTPUT_DIR, sum_name), index=False)
+            
+            # Save the individual video result
+            df.to_csv(video_output_path, index=False)
+            print(f"  ✅ Saved video results → {video_output_name}")
+            
             all_dfs.append(df)
 
-    combined = generate_final_csv(all_dfs)
+    if not all_dfs:
+        print("  ❌ No valid data found to report.")
+        return
+
+    # Generate aggregate reports
+    combined = pd.concat(all_dfs, ignore_index=True)
     summary  = generate_summary(combined)
     write_text_report(combined, summary)
 
-    print("\n  Output files:")
-    for f in [FINAL_CSV, SUMMARY_CSV, REPORT_TXT]:
+    print("\n  Master Report Files:")
+    for f in [SUMMARY_CSV, REPORT_TXT]:
         if os.path.exists(f):
-            size = os.path.getsize(f)
-            print(f"    ✅ {f}  ({size:,} bytes)")
-        else:
-            print(f"    ❌ {f}  (not generated)")
-
-    print("\n" + "=" * 60)
-    print("✅ STEP 6 COMPLETE — Pipeline finished")
-    print("=" * 60)
-
+            print(f"  📄 {os.path.basename(f)}")
 
 if __name__ == "__main__":
     main()

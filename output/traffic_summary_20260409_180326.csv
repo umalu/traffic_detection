@@ -1,0 +1,2 @@
+video_name,bins,volume_mean,volume_max,speed_mean,speed_median,density_mean,density_max,occupancy_mean,total_crossings,total_motos,total_cars,total_buses,total_trucks,dominant_los
+thaiha,1,1680.00,1680.00,11.11,11.11,151.22,151.22,53.20,35,30,3,0,0,F

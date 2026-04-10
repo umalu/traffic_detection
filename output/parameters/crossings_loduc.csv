@@ -1,0 +1,16 @@
+track_id,class_name,cross_frame,cross_ts,direction
+5,motorbike,62,2.478385416666667,down
+6,motorbike,12,0.4796875,down
+8,motorbike,104,4.157291666666667,down
+11,motorbike,174,6.95546875,down
+14,motorbike,37,1.4790364583333333,up
+16,motorbike,25,0.9993489583333334,up
+21,motorbike,68,2.7182291666666667,up
+28,motorbike,95,3.7975260416666665,up
+40,motorbike,303,12.112109375,down
+43,motorbike,126,5.03671875,up
+44,motorbike,326,13.031510416666666,down
+46,motorbike,195,7.794921875,down
+53,motorbike,213,8.514453125,down
+58,motorbike,376,15.030208333333333,down
+60,motorbike,333,13.311328125,down

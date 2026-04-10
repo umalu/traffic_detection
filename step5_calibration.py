@@ -20,8 +20,12 @@ from pathlib import Path
 
 VIDEO_DIR  = "./videos"
 OUTPUT_DIR = "./output"
-track_files = glob.glob("./output/tracks/tracks_*.csv")
-VIDEOS = [Path(f).stem.replace("tracks_", "") for f in track_files]
+try:
+    with open("./output/active_video.txt", "r") as f:
+        VIDEOS = [f.read().strip()]
+except FileNotFoundError:
+    print("  ⚠️  active_video.txt not found. Please run Step 2 first.")
+    VIDEOS = []
 
 # TCVN lane standards
 LANE_WIDTH_M     = 3.5    # standard urban lane
@@ -170,14 +174,14 @@ def build_calibration() -> dict:
             )
         }
 
-        print(f"  ✅ {video_name}: {auto_scale:.2f} px/m  "
+        print(f"  - {video_name}: {auto_scale:.2f} px/m  "
               f"(≈ {1/auto_scale*1000:.1f} mm/px)")
 
     cal_path = os.path.join(OUTPUT_DIR, "calibration.json")
     with open(cal_path, "w", encoding="utf-8") as f:
         json.dump(calibration, f, indent=2, ensure_ascii=False)
 
-    print(f"\n  ✅ Calibration saved → {cal_path}")
+    print(f"\n  - Calibration saved → {cal_path}")
     print("\n  NOTE: Review output/calibration_ref_*.jpg to verify estimates.")
     print("  Adjust px_per_meter values in calibration.json if needed,")
     print("  then re-run step4_parameters.py.")
@@ -191,7 +195,7 @@ def build_calibration() -> dict:
         print(f"  {k:<12} {ppm:>8.2f} {1000/ppm:>8.1f} {v['segment_length_m']:>12}")
 
     print("\n" + "=" * 60)
-    print("✅ STEP 5 COMPLETE")
+    print("- STEP 5 COMPLETE")
     print("=" * 60)
 
     return calibration

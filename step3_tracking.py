@@ -12,7 +12,6 @@ import pandas as pd
 import os
 import sys
 import time
-import glob
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import List, Dict, Tuple, Optional
@@ -24,13 +23,16 @@ VIDEO_DIR       = "./videos"
 
 # ByteTrack hyperparameters
 TRACK_THRESH    = 0.15   # Detection confidence to start track
-HIGH_THRESH     = 0.60   # High confidence detections (first association)
-MATCH_THRESH    = 0.80   # IoU threshold for matching (higher = stricter)
+HIGH_THRESH     = 0.40   # High confidence detections (first association)
+MATCH_THRESH    = 0.50   # IoU threshold for matching (higher = stricter)
 MAX_AGE         = 50     # Frames to keep lost track alive
 MIN_HITS        = 2      # Minimum hits before track is confirmed
-
-det_files = glob.glob(f"{DETECTION_DIR}/detections_*.csv")
-VIDEOS = [Path(f).stem.replace("detections_", "") for f in det_files]
+try:
+    with open("./output/active_video.txt", "r") as f:
+        VIDEOS = [f.read().strip()]
+except FileNotFoundError:
+    print("  ⚠️  active_video.txt not found. Please run Step 2 first.")
+    VIDEOS = []
 # ──────────────────────────────────────────────────────────────────────────────
 
 
@@ -335,7 +337,7 @@ def track_video(video_name: str, fps: float) -> Optional[pd.DataFrame]:
     class_counts  = track_summary["class_name"].value_counts().to_dict()
     elapsed       = time.time() - t0
 
-    print(f"\n  ✅ Tracking complete — {video_name}")
+    print(f"\n  - Tracking complete — {video_name}")
     print(f"     Total track IDs  : {n_tracks}")
     print(f"     Mean track dur.  : {mean_dur:.2f}s")
     print(f"     Classes          : {class_counts}")
@@ -375,11 +377,11 @@ def main():
     if all_tracks:
         combined = pd.concat(all_tracks, ignore_index=True)
         combined.to_csv(os.path.join(OUTPUT_DIR, "tracks_all.csv"), index=False)
-        print(f"\n  ✅ Combined tracks saved → output/tracks/tracks_all.csv")
+        print(f"\n  - Combined tracks saved → output/tracks/tracks_all.csv")
         print(f"     Total track-frames: {len(combined)}")
 
     print("\n" + "=" * 60)
-    print("✅ STEP 3 COMPLETE")
+    print("- STEP 3 COMPLETE")
     print("=" * 60)
 
 

@@ -1,0 +1,19 @@
+======================================================================
+TRAFFIC FLOW ANALYSIS REPORT
+Generated: 2026-04-09 18:01
+======================================================================
+
+RESULTS BY INTERSECTION:
+
+  [NGUYENDU]
+  Nguyễn Du  — Boulevard near schools, moderate density
+  ---------------------------------------------
+  Volume (Extrapolated) : 624 veh/h (avg) | 624 peak
+  Actual Video Count    : 15 vehicles total
+    * Motorbikes        : 14 (93.3%)
+    * Cars              : 1 (6.7%)
+    * Buses             : 0 (0.0%)
+    * Trucks            : 0 (0.0%)
+  Speed                 : 11.5 km/h (mean)
+  Density               : 54.1 veh/km (avg)
+  Level of Service      : LOS D

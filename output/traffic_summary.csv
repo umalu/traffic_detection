@@ -1,2 +1,2 @@
 video_name,bins,volume_mean,volume_max,speed_mean,speed_median,density_mean,density_max,occupancy_mean,total_crossings,total_motos,total_cars,total_buses,total_trucks,dominant_los
-hangkhay,1,1452.00,1452.00,8.26,8.26,175.79,175.79,90.67,24,17,6,0,0,F
+nguyendu,1,624.00,624.00,10.15,10.15,61.48,61.48,54.27,15,14,1,0,0,E
